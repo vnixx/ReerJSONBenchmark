@@ -683,6 +683,219 @@ func runAllBenchmarks(iterations: Int = 100) {
     }
 }
 
+// MARK: - Encoder Correctness Verification
+
+public func verifyEncoderCorrectness() {
+    let foundationEncoder = Foundation.JSONEncoder()
+    let reerEncoder = ReerJSONEncoder()
+    let ikigaEncoder = IkigaJSON.IkigaJSONEncoder()
+    let decoder = Foundation.JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+
+    func verify<T: Codable & Equatable>(name: String, data: Data, type: T.Type) {
+        let original: T
+        do {
+            let d = Foundation.JSONDecoder()
+            d.dateDecodingStrategy = .iso8601
+            original = try d.decode(type, from: data)
+        } catch {
+            print("❌ \(name): Failed to decode original data - \(error)")
+            return
+        }
+
+        func checkEncoder(_ encoderName: String, encode: () throws -> Data) {
+            do {
+                let encoded = try encode()
+                let decoded = try decoder.decode(type, from: encoded)
+                if decoded == original {
+                    print("  ✅ \(encoderName): OK (\(encoded.count) bytes)")
+                } else {
+                    print("  ❌ \(encoderName): MISMATCH! Decoded object differs from original")
+                    let foundationEncoded = try! foundationEncoder.encode(original)
+                    let snippet1 = String(data: foundationEncoded, encoding: .utf8)!.prefix(200)
+                    let snippet2 = String(data: encoded, encoding: .utf8)!.prefix(200)
+                    print("     Foundation output: \(snippet1)...")
+                    print("     Encoder output:   \(snippet2)...")
+                }
+            } catch {
+                print("  ❌ \(encoderName): ENCODE ERROR - \(error)")
+            }
+        }
+
+        print("📁 \(name) (\(data.count) bytes)")
+        checkEncoder("Foundation JSONEncoder") { try foundationEncoder.encode(original) }
+        checkEncoder("ReerJSONEncoder") { try reerEncoder.encode(original) }
+        checkEncoder("IkigaJSONEncoder") { try ikigaEncoder.encode(original) }
+    }
+
+    verify(name: "Twitter", data: twitterJSONData, type: Twitter.self)
+    verify(name: "Apache Builds", data: apacheBuildsJSONData, type: ApacheBuilds.self)
+    verify(name: "Canada Geography", data: canadaJSONData, type: canada.self)
+    verify(name: "Random Data", data: randomJSONData, type: random.self)
+}
+
+// MARK: - Encoder Benchmarks
+
+public func runEncoderBenchmarks(iterations: Int = 1000) {
+    print()
+    print(String(repeating: "=", count: 90))
+    print("🔥 JSON Encoder Performance Benchmark")
+    print(String(repeating: "=", count: 90))
+    print()
+
+    struct EncoderDataset {
+        let name: String
+        let encode: (Any) throws -> Data
+        let data: Data
+        let decodableType: Any.Type
+    }
+
+    typealias EncoderFactory = () -> (name: String, encode: (Encodable) throws -> Data)
+
+    let encoderFactories: [() -> (name: String, encode: (Encodable) throws -> Data)] = [
+        {(
+            name: "Foundation JSONEncoder",
+            encode: { value in try Foundation.JSONEncoder().encode(value) }
+        )},
+        {(
+            name: "ReerJSONEncoder",
+            encode: { value in try ReerJSONEncoder().encode(value) }
+        )},
+        {(
+            name: "IkigaJSONEncoder",
+            encode: { value in try IkigaJSON.IkigaJSONEncoder().encode(value) }
+        )},
+    ]
+
+    struct Dataset<T: Codable> {
+        let name: String
+        let data: Data
+        let type: T.Type
+    }
+
+    func runForDataset<T: Codable>(name: String, data: Data, type: T.Type) {
+        let decoder = Foundation.JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        guard let object = try? decoder.decode(type, from: data) else {
+            print("❌ Failed to decode \(name) for encoder benchmark")
+            return
+        }
+
+        print("📁 Encoder Benchmark: \(name) (\(data.count) bytes)")
+        print(String(repeating: "-", count: 70))
+
+        var results: [(name: String, avgTime: Double, opsPerSec: Double)] = []
+
+        for factory in encoderFactories {
+            let encoder = factory()
+            var totalTime: Double = 0
+            var success = 0
+            for _ in 0..<iterations {
+                let start = CFAbsoluteTimeGetCurrent()
+                _ = try? encoder.encode(object)
+                totalTime += CFAbsoluteTimeGetCurrent() - start
+                success += 1
+            }
+            let avg = totalTime / Double(success)
+            let ops = 1.0 / avg
+            results.append((name: encoder.name, avgTime: avg, opsPerSec: ops))
+        }
+
+        let baseline = results.first { $0.name == "Foundation JSONEncoder" }?.opsPerSec ?? 1.0
+
+        let nameW = 25
+        let timeW = 18
+        let opsW = 18
+        let speedW = 12
+        print(
+            "Encoder".padding(toLength: nameW, withPad: " ", startingAt: 0)
+            + "Avg Time (ms)".padding(toLength: timeW, withPad: " ", startingAt: 0)
+            + "Ops/sec".padding(toLength: opsW, withPad: " ", startingAt: 0)
+            + "Relative".padding(toLength: speedW, withPad: " ", startingAt: 0)
+        )
+        print(String(repeating: "-", count: 70))
+
+        for r in results.sorted(by: { $0.opsPerSec > $1.opsPerSec }) {
+            let rel = r.opsPerSec / baseline
+            print(
+                r.name.padding(toLength: nameW, withPad: " ", startingAt: 0)
+                + String(format: "%.3f ms", r.avgTime * 1000).padding(toLength: timeW, withPad: " ", startingAt: 0)
+                + String(format: "%.1f", r.opsPerSec).padding(toLength: opsW, withPad: " ", startingAt: 0)
+                + String(format: "%.2fx", rel).padding(toLength: speedW, withPad: " ", startingAt: 0)
+            )
+        }
+        print()
+    }
+
+    runForDataset(name: "Twitter", data: twitterJSONData, type: Twitter.self)
+    runForDataset(name: "Apache Builds", data: apacheBuildsJSONData, type: ApacheBuilds.self)
+    runForDataset(name: "Canada Geography", data: canadaJSONData, type: canada.self)
+    runForDataset(name: "Random Data", data: randomJSONData, type: random.self)
+}
+
+// MARK: - Decoder Benchmarks
+
+private struct DecoderBenchResult {
+    let name: String
+    let avgTime: Double
+    var opsPerSec: Double { 1.0 / avgTime }
+}
+
+public func runDecoderBenchmarks(iterations: Int = 1000) {
+    print()
+    print(String(repeating: "=", count: 90))
+    print("🔥 JSON Decoder Performance Benchmark")
+    print(String(repeating: "=", count: 90))
+    print()
+
+    func runForDataset<T: Codable & Equatable>(name: String, data: Data, type: T.Type) {
+        let foundationDecoder = Foundation.JSONDecoder()
+        foundationDecoder.dateDecodingStrategy = .iso8601
+        guard (try? foundationDecoder.decode(type, from: data)) != nil else {
+            print("❌ \(name): cannot decode original"); return
+        }
+
+        print("📁 \(name) (\(data.count) bytes)")
+
+        // Same timing logic as SwiftYYJSONBench — no warmup, simple loop
+        func timeDecode(_ dName: String, _ decode: @autoclosure () throws -> T) -> DecoderBenchResult {
+            var total: Double = 0
+            for _ in 0..<iterations {
+                let s = CFAbsoluteTimeGetCurrent()
+                _ = try? decode()
+                total += CFAbsoluteTimeGetCurrent() - s
+            }
+            return DecoderBenchResult(name: dName, avgTime: total / Double(iterations))
+        }
+
+        let fDec = Foundation.JSONDecoder(); fDec.dateDecodingStrategy = .iso8601
+        let rDec = ReerJSONDecoder(); rDec.dateDecodingStrategy = .iso8601
+        let zDec = ZippyJSON.ZippyJSONDecoder(); zDec.dateDecodingStrategy = .iso8601
+        var iDec = IkigaJSON.IkigaJSONDecoder(); iDec.settings.dateDecodingStrategy = .iso8601
+
+        let results = [
+            timeDecode("Foundation JSONDecoder", try fDec.decode(type, from: data)),
+            timeDecode("ReerJSONDecoder", try rDec.decode(type, from: data)),
+            timeDecode("ZippyJSONDecoder", try zDec.decode(type, from: data)),
+            timeDecode("IkigaJSONDecoder", try iDec.decode(type, from: data)),
+        ]
+
+        let baseline = results.first!.avgTime
+        let sorted = results.sorted { $0.avgTime < $1.avgTime }
+
+        print("  --- Decoder ---")
+        for r in sorted {
+            print("  \(r.name.padding(toLength: 35, withPad: " ", startingAt: 0)) \(String(format: "%.3f ms", r.avgTime * 1000).padding(toLength: 12, withPad: " ", startingAt: 0)) \(String(format: "%.2fx", baseline / r.avgTime))")
+        }
+        print()
+    }
+
+    runForDataset(name: "Twitter", data: twitterJSONData, type: Twitter.self)
+    runForDataset(name: "Apache Builds", data: apacheBuildsJSONData, type: ApacheBuilds.self)
+    runForDataset(name: "Canada Geography", data: canadaJSONData, type: canada.self)
+    runForDataset(name: "Random Data", data: randomJSONData, type: random.self)
+}
+
 // MARK: - 主入口点（用于直接运行）
 
 #if canImport(Benchmark)

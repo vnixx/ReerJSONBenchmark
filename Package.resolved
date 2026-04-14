@@ -1,5 +1,5 @@
 {
-  "originHash" : "a5c44bac3c566c2e836e7ec1fb51da84ef3a24622eb4a6f058b38f5fd104f4d8",
+  "originHash" : "e0ccfc7b7b2801fea8260a94807b15582e5eb638e39f61e12a7277271d1b5ed9",
   "pins" : [
     {
       "identity" : "ananda",
@@ -33,17 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/michaeleisel/JJLISO8601DateFormatter.git",
       "state" : {
-        "revision" : "741a9e45db01148a8ac60c5e12f7c978181a22d3",
-        "version" : "0.1.8"
-      }
-    },
-    {
-      "identity" : "reerjson",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/reers/ReerJSON.git",
-      "state" : {
-        "revision" : "150ab2e964147e510c709d0270b853b82988ba1d",
-        "version" : "0.3.0"
+        "revision" : "50d5ea26ffd3f82e3db8516d939d80b745e168cf",
+        "version" : "0.2.0"
       }
     },
     {

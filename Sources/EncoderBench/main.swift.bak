@@ -1,0 +1,27 @@
+import Foundation
+import ReerJSON
+
+// 测试 yyjson_mut_real 对于大整数 Double 的输出
+struct Wrapper: Codable { let v: Double }
+
+// Foundation encoder
+let f = Foundation.JSONEncoder()
+let d1 = try f.encode(Wrapper(v: 505874924095815700.0))
+print("Foundation:  \(String(data: d1, encoding: .utf8)!)")
+
+// ReerJSON encoder
+let r = ReerJSONEncoder()
+let d2 = try r.encode(Wrapper(v: 505874924095815700.0))
+print("ReerJSON:    \(String(data: d2, encoding: .utf8)!)")
+
+// Test 42.0
+let d3 = try f.encode(Wrapper(v: 42.0))
+print("Foundation 42: \(String(data: d3, encoding: .utf8)!)")
+let d4 = try r.encode(Wrapper(v: 42.0))
+print("ReerJSON 42:   \(String(data: d4, encoding: .utf8)!)")
+
+// Test negative
+let d5 = try f.encode(Wrapper(v: -1.0))
+print("Foundation -1: \(String(data: d5, encoding: .utf8)!)")
+let d6 = try r.encode(Wrapper(v: -1.0))
+print("ReerJSON -1:   \(String(data: d6, encoding: .utf8)!)")
