@@ -8,6 +8,6 @@
 import Foundation
 import ReerJSONBenchmark
 
-Benchmark.run()
+//Benchmark.run()
 runEncoderBenchmarks(iterations: 1000)
 
