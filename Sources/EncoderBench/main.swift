@@ -1,4 +1,5 @@
 import Foundation
 import ReerJSONBenchmark
 
-runEncoderBenchmarks()
+verifyEncoderCorrectness()
+runEncoderBenchmarks(iterations: 300)

@@ -1,5 +1,5 @@
 {
-  "originHash" : "9cc4c0fe20e29e560814e109621d9c6558b10cf6a382be3a16e3197c7d27d9eb",
+  "originHash" : "00493bba33f551ddbab4d173db440e10a244d6e3cdcf6268fec2bcb81cc13c4d",
   "pins" : [
     {
       "identity" : "ananda",
@@ -35,6 +35,24 @@
       "state" : {
         "revision" : "50d5ea26ffd3f82e3db8516d939d80b745e168cf",
         "version" : "0.2.0"
+      }
+    },
+    {
+      "identity" : "popjson",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tutu-studio/PopJSON.git",
+      "state" : {
+        "revision" : "bc92214ef38492990910cb1696adda4928103226",
+        "version" : "1.5.0"
+      }
+    },
+    {
+      "identity" : "reerjson",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/reers/ReerJSON.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "55001f6f1adcb2691322ca86900cc877913195d1"
       }
     },
     {
@@ -114,8 +132,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ibireme/yyjson.git",
       "state" : {
-        "revision" : "8b4a38dc994a110abaec8a400615567bd996105f",
-        "version" : "0.12.0"
+        "revision" : "6447536015f3d600f3d65323b10976103b337ca7",
+        "version" : "0.13.0"
       }
     },
     {

@@ -18,8 +18,10 @@ class ViewController: UIViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         
-//        Benchmark.run()
-        runEncoderBenchmarks(iterations: 1000)
+        DispatchQueue.global(qos: .userInitiated).async {
+            runDecoderBenchmarks(iterations: 300)
+            runEncoderBenchmarks(iterations: 300)
+        }
     }
 
 }

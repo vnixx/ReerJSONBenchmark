@@ -3,6 +3,8 @@
 
 import Foundation
 import ReerJSON
+import PopJSON
+import SwiftYYJSON
 import ZippyJSON
 import IkigaJSON
 import Ananda
@@ -25,6 +27,18 @@ public func setupBenchmarks() {
     
     benchmark("GitHub Events - ReerJSON") {
         let decoder = ReerJSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        _ = try! decoder.decode([Event].self, from: githubEventsJSONData)
+    }
+
+    benchmark("GitHub Events - PopJSON") {
+        var decoder = PopJSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        _ = try! decoder.decode([Event].self, from: githubEventsJSONData)
+    }
+
+    benchmark("GitHub Events - YYJSON") {
+        var decoder = YYJSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         _ = try! decoder.decode([Event].self, from: githubEventsJSONData)
     }
@@ -61,6 +75,18 @@ public func setupBenchmarks() {
         decoder.dateDecodingStrategy = .iso8601
         _ = try! decoder.decode(Twitter.self, from: twitterJSONData)
     }
+
+    benchmark("Twitter - PopJSON") {
+        var decoder = PopJSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        _ = try! decoder.decode(Twitter.self, from: twitterJSONData)
+    }
+
+    benchmark("Twitter - YYJSON") {
+        var decoder = YYJSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        _ = try! decoder.decode(Twitter.self, from: twitterJSONData)
+    }
     
     benchmark("Twitter - ZippyJSON") {
         let decoder = ZippyJSON.ZippyJSONDecoder()
@@ -91,6 +117,18 @@ public func setupBenchmarks() {
     
     benchmark("Apache Builds - ReerJSON") {
         let decoder = ReerJSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        _ = try! decoder.decode(ApacheBuilds.self, from: apacheBuildsJSONData)
+    }
+
+    benchmark("Apache Builds - PopJSON") {
+        var decoder = PopJSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        _ = try! decoder.decode(ApacheBuilds.self, from: apacheBuildsJSONData)
+    }
+
+    benchmark("Apache Builds - YYJSON") {
+        var decoder = YYJSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         _ = try! decoder.decode(ApacheBuilds.self, from: apacheBuildsJSONData)
     }
@@ -127,6 +165,18 @@ public func setupBenchmarks() {
         decoder.dateDecodingStrategy = .iso8601
         _ = try! decoder.decode(canada.self, from: canadaJSONData)
     }
+
+    benchmark("Canada Geography - PopJSON") {
+        var decoder = PopJSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        _ = try! decoder.decode(canada.self, from: canadaJSONData)
+    }
+
+    benchmark("Canada Geography - YYJSON") {
+        var decoder = YYJSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        _ = try! decoder.decode(canada.self, from: canadaJSONData)
+    }
     
     benchmark("Canada Geography - ZippyJSON") {
         let decoder = ZippyJSON.ZippyJSONDecoder()
@@ -157,6 +207,18 @@ public func setupBenchmarks() {
     
     benchmark("Random Data - ReerJSON") {
         let decoder = ReerJSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        _ = try! decoder.decode(random.self, from: randomJSONData)
+    }
+
+    benchmark("Random Data - PopJSON") {
+        var decoder = PopJSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        _ = try! decoder.decode(random.self, from: randomJSONData)
+    }
+
+    benchmark("Random Data - YYJSON") {
+        var decoder = YYJSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         _ = try! decoder.decode(random.self, from: randomJSONData)
     }
@@ -297,6 +359,30 @@ func benchmark<T: Decodable>(
                 print("  Test \(i) failed: \(error)")
             }
         }
+    } else if let popDecoder = decoder as? PopJSONDecoder {
+        for i in 1...iterations {
+            do {
+                let (_, time) = try measureTime {
+                    return try popDecoder.decode(type, from: jsonData)
+                }
+                totalTime += time
+                successCount += 1
+            } catch {
+                print("  Test \(i) failed: \(error)")
+            }
+        }
+    } else if let yyDecoder = decoder as? YYJSONDecoder {
+        for i in 1...iterations {
+            do {
+                let (_, time) = try measureTime {
+                    return try yyDecoder.decode(type, from: jsonData)
+                }
+                totalTime += time
+                successCount += 1
+            } catch {
+                print("  Test \(i) failed: \(error)")
+            }
+        }
     } else if let zippyDecoder = decoder as? ZippyJSON.ZippyJSONDecoder {
         for i in 1...iterations {
             do {
@@ -420,8 +506,36 @@ func runBenchmark<T: Decodable>(
     results.append(reerResult)
     
     print()
+
+    // 3. PopJSON
+    var popDecoder = PopJSONDecoder()
+    popDecoder.dateDecodingStrategy = .iso8601
+    let popResult = benchmark(
+        name: "PopJSON",
+        decoder: popDecoder,
+        jsonData: jsonData,
+        type: type,
+        iterations: iterations
+    )
+    results.append(popResult)
+
+    print()
+
+    // 4. YYJSON (swift-yyjson)
+    var yyDecoder = YYJSONDecoder()
+    yyDecoder.dateDecodingStrategy = .iso8601
+    let yyResult = benchmark(
+        name: "YYJSON (swift-yyjson)",
+        decoder: yyDecoder,
+        jsonData: jsonData,
+        type: type,
+        iterations: iterations
+    )
+    results.append(yyResult)
+
+    print()
     
-    // 3. ZippyJSON
+    // 5. ZippyJSON
     let zippyDecoder = ZippyJSON.ZippyJSONDecoder()
     zippyDecoder.dateDecodingStrategy = .iso8601
     let zippyResult = benchmark(
@@ -638,7 +752,7 @@ func runAllBenchmarks(iterations: Int = 100) {
     print(String(repeating: "-", count: 60))
     
     // Calculate average relative performance for each decoder
-    let decoderNames = ["Foundation JSONDecoder", "ReerJSON", "ZippyJSON", "IkigaJSON", "Ananda", "SwiftyJSON"]
+    let decoderNames = ["Foundation JSONDecoder", "ReerJSON", "PopJSON", "YYJSON (swift-yyjson)", "ZippyJSON", "IkigaJSON", "Ananda", "SwiftyJSON"]
     var decoderAverages: [(String, Double)] = []
     
     for decoderName in decoderNames {
@@ -687,7 +801,17 @@ func runAllBenchmarks(iterations: Int = 100) {
 
 public func verifyEncoderCorrectness() {
     let foundationEncoder = Foundation.JSONEncoder()
+    let foundationNoSlashEncoder = Foundation.JSONEncoder()
+    foundationNoSlashEncoder.outputFormatting = [.withoutEscapingSlashes]
     let reerEncoder = ReerJSONEncoder()
+    let reerNoSlashEncoder = ReerJSONEncoder()
+    reerNoSlashEncoder.outputFormatting = [.withoutEscapingSlashes]
+    let popEncoder = PopJSONEncoder()
+    var popSlashEncoder = PopJSONEncoder()
+    popSlashEncoder.outputFormatting = [.escapeSlashes]
+    let yyEncoder = YYJSONEncoder()
+    var yySlashEncoder = YYJSONEncoder()
+    yySlashEncoder.writeOptions = [.escapeSlashes]
     let ikigaEncoder = IkigaJSON.IkigaJSONEncoder()
     let decoder = Foundation.JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
@@ -724,7 +848,13 @@ public func verifyEncoderCorrectness() {
 
         print("📁 \(name) (\(data.count) bytes)")
         checkEncoder("Foundation JSONEncoder") { try foundationEncoder.encode(original) }
+        checkEncoder("Foundation (no \\/)") { try foundationNoSlashEncoder.encode(original) }
         checkEncoder("ReerJSONEncoder") { try reerEncoder.encode(original) }
+        checkEncoder("ReerJSONEncoder (no \\/)") { try reerNoSlashEncoder.encode(original) }
+        checkEncoder("PopJSONEncoder") { try popEncoder.encode(original) }
+        checkEncoder("PopJSONEncoder (\\/)") { try popSlashEncoder.encode(original) }
+        checkEncoder("YYJSONEncoder (swift-yyjson)") { try yyEncoder.encode(original) }
+        checkEncoder("YYJSONEncoder (\\/)") { try yySlashEncoder.encode(original) }
         checkEncoder("IkigaJSONEncoder") { try ikigaEncoder.encode(original) }
     }
 
@@ -739,39 +869,79 @@ public func verifyEncoderCorrectness() {
 public func runEncoderBenchmarks(iterations: Int = 1000) {
     print()
     print(String(repeating: "=", count: 90))
-    print("🔥 JSON Encoder Performance Benchmark")
+    print("🔥 JSON Encoder Performance Benchmark (\(iterations) iterations)")
     print(String(repeating: "=", count: 90))
     print()
-
-    struct EncoderDataset {
-        let name: String
-        let encode: (Any) throws -> Data
-        let data: Data
-        let decodableType: Any.Type
-    }
-
-    typealias EncoderFactory = () -> (name: String, encode: (Encodable) throws -> Data)
 
     let encoderFactories: [() -> (name: String, encode: (Encodable) throws -> Data)] = [
         {(
             name: "Foundation JSONEncoder",
-            encode: { value in try Foundation.JSONEncoder().encode(value) }
+            encode: {
+                let e = Foundation.JSONEncoder()
+                return { value in try e.encode(value) }
+            }()
+        )},
+        {(
+            name: "Foundation (no \\/)",
+            encode: {
+                let e = Foundation.JSONEncoder()
+                e.outputFormatting = [.withoutEscapingSlashes]
+                return { value in try e.encode(value) }
+            }()
         )},
         {(
             name: "ReerJSONEncoder",
-            encode: { value in try ReerJSONEncoder().encode(value) }
+            encode: {
+                let e = ReerJSONEncoder()
+                return { value in try e.encode(value) }
+            }()
+        )},
+        {(
+            name: "ReerJSONEncoder (no \\/)",
+            encode: {
+                let e = ReerJSONEncoder()
+                e.outputFormatting = [.withoutEscapingSlashes]
+                return { value in try e.encode(value) }
+            }()
+        )},
+        {(
+            name: "PopJSONEncoder",
+            encode: {
+                let e = PopJSONEncoder()
+                return { value in try e.encode(value) }
+            }()
+        )},
+        {(
+            name: "PopJSONEncoder (\\/)",
+            encode: {
+                var e = PopJSONEncoder()
+                e.outputFormatting = [.escapeSlashes]
+                return { value in try e.encode(value) }
+            }()
+        )},
+        {(
+            name: "YYJSONEncoder (swift-yyjson)",
+            encode: {
+                let e = YYJSONEncoder()
+                return { value in try e.encode(value) }
+            }()
+        )},
+        {(
+            name: "YYJSONEncoder (\\/)",
+            encode: {
+                var e = YYJSONEncoder()
+                e.writeOptions = [.escapeSlashes]
+                return { value in try e.encode(value) }
+            }()
         )},
         {(
             name: "IkigaJSONEncoder",
-            encode: { value in try IkigaJSON.IkigaJSONEncoder().encode(value) }
+            encode: {
+                let e = IkigaJSON.IkigaJSONEncoder()
+                return { value in try e.encode(value) }
+            }()
         )},
     ]
-
-    struct Dataset<T: Codable> {
-        let name: String
-        let data: Data
-        let type: T.Type
-    }
 
     func runForDataset<T: Codable>(name: String, data: Data, type: T.Type) {
         let decoder = Foundation.JSONDecoder()
@@ -782,19 +952,23 @@ public func runEncoderBenchmarks(iterations: Int = 1000) {
         }
 
         print("📁 Encoder Benchmark: \(name) (\(data.count) bytes)")
-        print(String(repeating: "-", count: 70))
+        print(String(repeating: "-", count: 78))
 
         var results: [(name: String, avgTime: Double, opsPerSec: Double)] = []
 
         for factory in encoderFactories {
             let encoder = factory()
+            // Warmup
+            _ = try? encoder.encode(object)
             var totalTime: Double = 0
             var success = 0
             for _ in 0..<iterations {
-                let start = CFAbsoluteTimeGetCurrent()
-                _ = try? encoder.encode(object)
-                totalTime += CFAbsoluteTimeGetCurrent() - start
-                success += 1
+                autoreleasepool {
+                    let start = CFAbsoluteTimeGetCurrent()
+                    _ = try? encoder.encode(object)
+                    totalTime += CFAbsoluteTimeGetCurrent() - start
+                    success += 1
+                }
             }
             let avg = totalTime / Double(success)
             let ops = 1.0 / avg
@@ -803,9 +977,9 @@ public func runEncoderBenchmarks(iterations: Int = 1000) {
 
         let baseline = results.first { $0.name == "Foundation JSONEncoder" }?.opsPerSec ?? 1.0
 
-        let nameW = 25
-        let timeW = 18
-        let opsW = 18
+        let nameW = 30
+        let timeW = 16
+        let opsW = 16
         let speedW = 12
         print(
             "Encoder".padding(toLength: nameW, withPad: " ", startingAt: 0)
@@ -813,7 +987,7 @@ public func runEncoderBenchmarks(iterations: Int = 1000) {
             + "Ops/sec".padding(toLength: opsW, withPad: " ", startingAt: 0)
             + "Relative".padding(toLength: speedW, withPad: " ", startingAt: 0)
         )
-        print(String(repeating: "-", count: 70))
+        print(String(repeating: "-", count: 78))
 
         for r in results.sorted(by: { $0.opsPerSec > $1.opsPerSec }) {
             let rel = r.opsPerSec / baseline
@@ -844,52 +1018,75 @@ private struct DecoderBenchResult {
 public func runDecoderBenchmarks(iterations: Int = 1000) {
     print()
     print(String(repeating: "=", count: 90))
-    print("🔥 JSON Decoder Performance Benchmark")
+    print("🔥 JSON Decoder Performance Benchmark (\(iterations) iterations)")
     print(String(repeating: "=", count: 90))
     print()
 
-    func runForDataset<T: Codable & Equatable>(name: String, data: Data, type: T.Type) {
-        let foundationDecoder = Foundation.JSONDecoder()
-        foundationDecoder.dateDecodingStrategy = .iso8601
-        guard (try? foundationDecoder.decode(type, from: data)) != nil else {
+    func runForDataset<T: Decodable>(name: String, data: Data, type: T.Type) {
+        let fDec = Foundation.JSONDecoder(); fDec.dateDecodingStrategy = .iso8601
+        let rDec = ReerJSONDecoder(); rDec.dateDecodingStrategy = .iso8601
+        var pDec = PopJSONDecoder(); pDec.dateDecodingStrategy = .iso8601
+        var yDec = YYJSONDecoder(); yDec.dateDecodingStrategy = .iso8601
+        let zDec = ZippyJSON.ZippyJSONDecoder(); zDec.dateDecodingStrategy = .iso8601
+        var iDec = IkigaJSON.IkigaJSONDecoder(); iDec.settings.dateDecodingStrategy = .iso8601
+
+        guard (try? fDec.decode(type, from: data)) != nil else {
             print("❌ \(name): cannot decode original"); return
         }
 
-        print("📁 \(name) (\(data.count) bytes)")
+        print("📁 Decoder Benchmark: \(name) (\(data.count) bytes)")
+        print(String(repeating: "-", count: 78))
 
-        // Same timing logic as SwiftYYJSONBench — no warmup, simple loop
-        func timeDecode(_ dName: String, _ decode: @autoclosure () throws -> T) -> DecoderBenchResult {
+        func timeDecode(_ dName: String, _ decode: () throws -> T) -> DecoderBenchResult {
+            // Warmup
+            _ = try? decode()
             var total: Double = 0
             for _ in 0..<iterations {
-                let s = CFAbsoluteTimeGetCurrent()
-                _ = try? decode()
-                total += CFAbsoluteTimeGetCurrent() - s
+                autoreleasepool {
+                    let s = CFAbsoluteTimeGetCurrent()
+                    _ = try? decode()
+                    total += CFAbsoluteTimeGetCurrent() - s
+                }
             }
             return DecoderBenchResult(name: dName, avgTime: total / Double(iterations))
         }
 
-        let fDec = Foundation.JSONDecoder(); fDec.dateDecodingStrategy = .iso8601
-        let rDec = ReerJSONDecoder(); rDec.dateDecodingStrategy = .iso8601
-        let zDec = ZippyJSON.ZippyJSONDecoder(); zDec.dateDecodingStrategy = .iso8601
-        var iDec = IkigaJSON.IkigaJSONDecoder(); iDec.settings.dateDecodingStrategy = .iso8601
-
         let results = [
-            timeDecode("Foundation JSONDecoder", try fDec.decode(type, from: data)),
-            timeDecode("ReerJSONDecoder", try rDec.decode(type, from: data)),
-            timeDecode("ZippyJSONDecoder", try zDec.decode(type, from: data)),
-            timeDecode("IkigaJSONDecoder", try iDec.decode(type, from: data)),
+            timeDecode("Foundation JSONDecoder") { try fDec.decode(type, from: data) },
+            timeDecode("ReerJSONDecoder") { try rDec.decode(type, from: data) },
+            timeDecode("PopJSONDecoder") { try pDec.decode(type, from: data) },
+            timeDecode("YYJSONDecoder (swift-yyjson)") { try yDec.decode(type, from: data) },
+            timeDecode("ZippyJSONDecoder") { try zDec.decode(type, from: data) },
+            timeDecode("IkigaJSONDecoder") { try iDec.decode(type, from: data) },
         ]
 
         let baseline = results.first!.avgTime
         let sorted = results.sorted { $0.avgTime < $1.avgTime }
 
-        print("  --- Decoder ---")
+        let nameW = 30
+        let timeW = 16
+        let opsW = 16
+        let speedW = 12
+        print(
+            "Decoder".padding(toLength: nameW, withPad: " ", startingAt: 0)
+            + "Avg Time (ms)".padding(toLength: timeW, withPad: " ", startingAt: 0)
+            + "Ops/sec".padding(toLength: opsW, withPad: " ", startingAt: 0)
+            + "Relative".padding(toLength: speedW, withPad: " ", startingAt: 0)
+        )
+        print(String(repeating: "-", count: 78))
+
         for r in sorted {
-            print("  \(r.name.padding(toLength: 35, withPad: " ", startingAt: 0)) \(String(format: "%.3f ms", r.avgTime * 1000).padding(toLength: 12, withPad: " ", startingAt: 0)) \(String(format: "%.2fx", baseline / r.avgTime))")
+            print(
+                r.name.padding(toLength: nameW, withPad: " ", startingAt: 0)
+                + String(format: "%.3f ms", r.avgTime * 1000).padding(toLength: timeW, withPad: " ", startingAt: 0)
+                + String(format: "%.1f", r.opsPerSec).padding(toLength: opsW, withPad: " ", startingAt: 0)
+                + String(format: "%.2fx", baseline / r.avgTime).padding(toLength: speedW, withPad: " ", startingAt: 0)
+            )
         }
         print()
     }
 
+    runForDataset(name: "GitHub Events", data: githubEventsJSONData, type: [Event].self)
     runForDataset(name: "Twitter", data: twitterJSONData, type: Twitter.self)
     runForDataset(name: "Apache Builds", data: apacheBuildsJSONData, type: ApacheBuilds.self)
     runForDataset(name: "Canada Geography", data: canadaJSONData, type: canada.self)
