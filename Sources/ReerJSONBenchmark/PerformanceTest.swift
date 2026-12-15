@@ -867,6 +867,7 @@ public func verifyEncoderCorrectness() {
 // MARK: - Encoder Benchmarks
 
 public func runEncoderBenchmarks(iterations: Int = 1000) {
+    setvbuf(stdout, nil, _IONBF, 0)
     print()
     print(String(repeating: "=", count: 90))
     print("🔥 JSON Encoder Performance Benchmark (\(iterations) iterations)")
@@ -1016,6 +1017,7 @@ private struct DecoderBenchResult {
 }
 
 public func runDecoderBenchmarks(iterations: Int = 1000) {
+    setvbuf(stdout, nil, _IONBF, 0)
     print()
     print(String(repeating: "=", count: 90))
     print("🔥 JSON Decoder Performance Benchmark (\(iterations) iterations)")

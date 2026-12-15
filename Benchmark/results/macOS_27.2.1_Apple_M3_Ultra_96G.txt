@@ -1,0 +1,118 @@
+==========================================================================================
+🔥 JSON Decoder Performance Benchmark (300 iterations) — macOS 27.2.1 / Apple M3 Ultra 96GB
+==========================================================================================
+
+📁 Decoder Benchmark: GitHub Events (64145 bytes)
+------------------------------------------------------------------------------
+Decoder                       Avg Time (ms)   Ops/sec         Relative    
+------------------------------------------------------------------------------
+ReerJSONDecoder               0.288 ms        3476.1          2.06x       
+PopJSONDecoder                0.301 ms        3318.7          1.96x       
+YYJSONDecoder (swift-yyjson)  0.425 ms        2351.9          1.39x       
+ZippyJSONDecoder              0.489 ms        2044.2          1.21x       
+Foundation JSONDecoder        0.592 ms        1689.9          1.00x       
+IkigaJSONDecoder              8.446 ms        118.4           0.07x       
+
+📁 Decoder Benchmark: Twitter (631515 bytes)
+------------------------------------------------------------------------------
+Decoder                       Avg Time (ms)   Ops/sec         Relative    
+------------------------------------------------------------------------------
+ReerJSONDecoder               0.710 ms        1408.5          3.88x       
+PopJSONDecoder                0.900 ms        1110.5          3.06x       
+YYJSONDecoder (swift-yyjson)  1.310 ms        763.6           2.11x       
+ZippyJSONDecoder              1.423 ms        702.5           1.94x       
+Foundation JSONDecoder        2.758 ms        362.6           1.00x       
+IkigaJSONDecoder              5.011 ms        199.6           0.55x       
+
+📁 Decoder Benchmark: Apache Builds (127275 bytes)
+------------------------------------------------------------------------------
+Decoder                       Avg Time (ms)   Ops/sec         Relative    
+------------------------------------------------------------------------------
+ReerJSONDecoder               0.300 ms        3337.4          3.08x       
+PopJSONDecoder                0.345 ms        2895.0          2.67x       
+YYJSONDecoder (swift-yyjson)  0.540 ms        1853.4          1.71x       
+ZippyJSONDecoder              0.621 ms        1609.7          1.48x       
+Foundation JSONDecoder        0.922 ms        1085.1          1.00x       
+IkigaJSONDecoder              1.410 ms        709.2           0.65x       
+
+📁 Decoder Benchmark: Canada Geography (2251051 bytes)
+------------------------------------------------------------------------------
+Decoder                       Avg Time (ms)   Ops/sec         Relative    
+------------------------------------------------------------------------------
+ReerJSONDecoder               5.186 ms        192.8           7.72x       
+PopJSONDecoder                6.884 ms        145.3           5.81x       
+Foundation JSONDecoder        40.020 ms       25.0            1.00x       
+ZippyJSONDecoder              42.681 ms       23.4            0.94x       
+IkigaJSONDecoder              62.754 ms       15.9            0.64x       
+YYJSONDecoder (swift-yyjson)  64.705 ms       15.5            0.62x       
+
+📁 Decoder Benchmark: Random Data (510476 bytes)
+------------------------------------------------------------------------------
+Decoder                       Avg Time (ms)   Ops/sec         Relative    
+------------------------------------------------------------------------------
+ReerJSONDecoder               2.112 ms        473.5           3.03x       
+PopJSONDecoder                2.518 ms        397.2           2.54x       
+YYJSONDecoder (swift-yyjson)  3.664 ms        272.9           1.75x       
+ZippyJSONDecoder              4.011 ms        249.3           1.60x       
+Foundation JSONDecoder        6.406 ms        156.1           1.00x       
+IkigaJSONDecoder              10.229 ms       97.8            0.63x       
+
+==========================================================================================
+🔥 JSON Encoder Performance Benchmark (300 iterations) — macOS 27.2.1 / Apple M3 Ultra 96GB
+==========================================================================================
+
+📁 Encoder Benchmark: Twitter (631515 bytes)
+------------------------------------------------------------------------------
+Encoder                       Avg Time (ms)   Ops/sec         Relative    
+------------------------------------------------------------------------------
+ReerJSONEncoder (no \/)       0.417 ms        2396.7          5.46x       
+ReerJSONEncoder               0.426 ms        2347.1          5.35x       
+PopJSONEncoder                0.567 ms        1762.4          4.02x       
+PopJSONEncoder (\/)           0.783 ms        1277.2          2.91x       
+YYJSONEncoder (swift-yyjson)  1.146 ms        872.8           1.99x       
+YYJSONEncoder (\/)            1.152 ms        867.8           1.98x       
+Foundation (no \/)            2.246 ms        445.2           1.01x       
+Foundation JSONEncoder        2.279 ms        438.7           1.00x       
+IkigaJSONEncoder              2.552 ms        391.9           0.89x       
+
+📁 Encoder Benchmark: Apache Builds (127275 bytes)
+------------------------------------------------------------------------------
+Encoder                       Avg Time (ms)   Ops/sec         Relative    
+------------------------------------------------------------------------------
+ReerJSONEncoder (no \/)       0.191 ms        5239.1          5.33x       
+PopJSONEncoder                0.207 ms        4825.6          4.91x       
+ReerJSONEncoder               0.211 ms        4743.6          4.83x       
+PopJSONEncoder (\/)           0.310 ms        3227.0          3.29x       
+YYJSONEncoder (swift-yyjson)  0.488 ms        2047.3          2.08x       
+YYJSONEncoder (\/)            0.501 ms        1997.0          2.03x       
+IkigaJSONEncoder              0.993 ms        1007.2          1.03x       
+Foundation (no \/)            0.995 ms        1004.6          1.02x       
+Foundation JSONEncoder        1.018 ms        982.3           1.00x       
+
+📁 Encoder Benchmark: Canada Geography (2251051 bytes)
+------------------------------------------------------------------------------
+Encoder                       Avg Time (ms)   Ops/sec         Relative    
+------------------------------------------------------------------------------
+ReerJSONEncoder (no \/)       1.775 ms        563.5           13.70x      
+ReerJSONEncoder               1.783 ms        561.0           13.64x      
+PopJSONEncoder                2.862 ms        349.4           8.49x       
+PopJSONEncoder (\/)           2.880 ms        347.2           8.44x       
+Foundation JSONEncoder        24.311 ms       41.1            1.00x       
+Foundation (no \/)            24.347 ms       41.1            1.00x       
+IkigaJSONEncoder              50.694 ms       19.7            0.48x       
+YYJSONEncoder (\/)            57.858 ms       17.3            0.42x       
+YYJSONEncoder (swift-yyjson)  58.829 ms       17.0            0.41x       
+
+📁 Encoder Benchmark: Random Data (510476 bytes)
+------------------------------------------------------------------------------
+Encoder                       Avg Time (ms)   Ops/sec         Relative    
+------------------------------------------------------------------------------
+ReerJSONEncoder (no \/)       1.148 ms        871.0           5.25x       
+ReerJSONEncoder               1.167 ms        856.9           5.17x       
+PopJSONEncoder                1.205 ms        829.6           5.00x       
+PopJSONEncoder (\/)           1.560 ms        641.2           3.87x       
+YYJSONEncoder (swift-yyjson)  2.929 ms        341.4           2.06x       
+YYJSONEncoder (\/)            2.950 ms        339.0           2.04x       
+Foundation (no \/)            5.986 ms        167.1           1.01x       
+Foundation JSONEncoder        6.031 ms        165.8           1.00x       
+IkigaJSONEncoder              6.287 ms        159.0           0.96x       
