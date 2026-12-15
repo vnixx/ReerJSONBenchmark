@@ -959,14 +959,19 @@ public func runEncoderBenchmarks(iterations: Int = 1000) {
 
         for factory in encoderFactories {
             let encoder = factory()
-            // Warmup
-            _ = try? encoder.encode(object)
+            // Warmup & correctness check
+            do {
+                _ = try encoder.encode(object)
+            } catch {
+                print("  ❌ \(encoder.name) failed on \(name): \(error)")
+                continue
+            }
             var totalTime: Double = 0
             var success = 0
             for _ in 0..<iterations {
                 autoreleasepool {
                     let start = CFAbsoluteTimeGetCurrent()
-                    _ = try? encoder.encode(object)
+                    _ = try! encoder.encode(object)
                     totalTime += CFAbsoluteTimeGetCurrent() - start
                     success += 1
                 }
@@ -1040,13 +1045,18 @@ public func runDecoderBenchmarks(iterations: Int = 1000) {
         print(String(repeating: "-", count: 78))
 
         func timeDecode(_ dName: String, _ decode: () throws -> T) -> DecoderBenchResult {
-            // Warmup
-            _ = try? decode()
+            // Warmup & correctness check
+            do {
+                _ = try decode()
+            } catch {
+                print("  ❌ \(dName) failed on \(name): \(error)")
+                return DecoderBenchResult(name: dName, avgTime: .infinity)
+            }
             var total: Double = 0
             for _ in 0..<iterations {
                 autoreleasepool {
                     let s = CFAbsoluteTimeGetCurrent()
-                    _ = try? decode()
+                    _ = try! decode()
                     total += CFAbsoluteTimeGetCurrent() - s
                 }
             }
